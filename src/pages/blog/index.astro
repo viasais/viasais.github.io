@@ -1,0 +1,155 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts } from '../../lib/posts';
+import { CATEGORIES } from '../../content.config';
+
+const posts = await getPosts();
+const counts = Object.fromEntries(CATEGORIES.map((c) => [c, posts.filter((p) => p.data.category === c).length]));
+---
+<Layout title="Blog | Nhat Minh" description="Writing on AI alignment, AI for climate, temperature modeling and AI 2027 scenarios.">
+	<Header active="blog" />
+
+	<main class="section blog">
+		<h1 class="section-heading">Blog</h1>
+		<p class="lede">
+			Notes and essays on <strong>AI alignment</strong>, <strong>AI for climate</strong>,
+			<strong>temperature modeling</strong>, and the <strong>AI 2027</strong> scenarios.
+		</p>
+
+		<div class="filters" role="toolbar" aria-label="Filter by topic">
+			<button class="chip active" data-filter="all">All <span>{posts.length}</span></button>
+			{
+				CATEGORIES.map((c) => (
+					<button class="chip" data-filter={c}>
+						{c} <span>{counts[c]}</span>
+					</button>
+				))
+			}
+		</div>
+
+		{
+			posts.length === 0 ? (
+				<p class="empty">No posts yet. The first one is coming soon.</p>
+			) : (
+				<div class="posts">
+					{posts.map((p) => (
+						<PostCard post={p} />
+					))}
+				</div>
+			)
+		}
+		<p class="empty" id="none" hidden>No posts in this topic yet.</p>
+	</main>
+
+	<Footer />
+</Layout>
+
+<script>
+	const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+	const cards = document.querySelectorAll<HTMLElement>('.post-card');
+	const none = document.getElementById('none')!;
+
+	function apply(filter: string) {
+		let shown = 0;
+		chips.forEach((c) => c.classList.toggle('active', c.dataset.filter === filter));
+		cards.forEach((card) => {
+			const show = filter === 'all' || card.dataset.category === filter;
+			card.hidden = !show;
+			if (show) shown++;
+		});
+		none.hidden = shown > 0 || cards.length === 0;
+	}
+
+	chips.forEach((c) =>
+		c.addEventListener('click', () => {
+			const f = c.dataset.filter!;
+			apply(f);
+			const url = new URL(location.href);
+			if (f === 'all') url.searchParams.delete('topic');
+			else url.searchParams.set('topic', f);
+			history.replaceState(null, '', url);
+		}),
+	);
+
+	const initial = new URLSearchParams(location.search).get('topic');
+	if (initial) apply(initial);
+</script>
+
+<style>
+	.blog {
+		min-height: 70vh;
+	}
+
+	.lede {
+		max-width: 60ch;
+		margin: -1.5rem 0 2.5rem;
+		text-align: center;
+		font-size: 1.1rem;
+		color: var(--muted);
+	}
+
+	.lede strong {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.7rem;
+		margin-bottom: 3rem;
+	}
+
+	.chip {
+		padding: 0.45rem 1rem;
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text);
+		background: transparent;
+		border: 1px solid rgba(250, 250, 250, 0.25);
+		border-radius: 999px;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.chip span {
+		margin-left: 0.3rem;
+		color: var(--muted);
+	}
+
+	.chip:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.chip.active {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
+
+	.chip.active span {
+		color: var(--bg);
+	}
+
+	.posts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		gap: 2rem;
+		width: 100%;
+	}
+
+	.posts :global([hidden]) {
+		display: none;
+	}
+
+	.empty {
+		color: var(--muted);
+		margin-top: 2rem;
+	}
+</style>

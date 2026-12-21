@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+const cms = 'https://app.pagescms.org';
+---
+<Layout title="Admin | Nhat Minh">
+	<main class="section admin">
+		<h1 class="section-heading">Admin</h1>
+		<p>Opening the blog editor…</p>
+		<a class="go" href={cms}>Open Pages CMS →</a>
+	</main>
+	<script is:inline>
+		setTimeout(() => (location.href = 'https://app.pagescms.org'), 1200);
+	</script>
+</Layout>
+
+<style>
+	.admin {
+		min-height: 80vh;
+		justify-content: center;
+		gap: 1rem;
+	}
+	.go {
+		color: var(--accent);
+		font-weight: 600;
+	}
+</style>

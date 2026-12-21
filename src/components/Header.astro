@@ -1,21 +1,75 @@
 ---
-const { title } = Astro.props ?? { title: 'Minh Website' };
+interface Props {
+	/** Which top-level link to highlight. On the homepage the scroll script updates it. */
+	active?: string;
+}
+const { active = 'hero' } = Astro.props;
+const onHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const prefix = onHome ? '' : '/';
+const links = [
+	{ id: 'hero', label: 'Home', href: `${prefix}#hero` },
+	{ id: 'about', label: 'About', href: `${prefix}#about` },
+	{ id: 'experience', label: 'Experience', href: `${prefix}#experience` },
+	{ id: 'projects', label: 'Projects', href: `${prefix}#projects` },
+	{ id: 'blog', label: 'Blog', href: '/blog/' },
+];
 ---
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="/">{title}</a>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/main">Main</a>
-      <a href="/experience">Experience</a>
-      <a href="/blogs">Blogs</a>
-    </nav>
-  </div>
-</header>
+<nav class="navbar">
+	<ul>
+		{
+			links.map((l) => (
+				<li>
+					<a href={l.href} data-section={l.id} class={l.id === active ? 'active' : ''}>
+						{l.label}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>
 
 <style>
-  .site-header{background:transparent;padding:18px 0}
-  .wrap{width:min(1100px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;justify-content:space-between}
-  .brand{font-weight:700;text-decoration:none;color:inherit}
-  nav a{margin-left:18px;text-decoration:none;color:rgba(0,0,0,0.7)}
+	.navbar {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		height: 60px;
+		padding: 0 6vw;
+		background: rgba(40, 40, 40, 0.95);
+		backdrop-filter: blur(8px);
+		box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
+	}
+
+	ul {
+		display: flex;
+		gap: 2.5rem;
+	}
+
+	a {
+		font-size: 1.05rem;
+		font-weight: 500;
+		letter-spacing: 1px;
+		transition: color 0.2s;
+	}
+
+	a:hover,
+	a.active {
+		color: var(--accent);
+	}
+
+	@media (max-width: 600px) {
+		.navbar {
+			justify-content: center;
+			padding: 0;
+		}
+		ul {
+			gap: 1.4rem;
+		}
+		a {
+			font-size: 0.95rem;
+		}
+	}
 </style>

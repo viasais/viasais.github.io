@@ -1,0 +1,270 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getPosts, formatDate, readingTime, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post, i) => ({
+		params: { slug: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}
+
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, category, tags, draft } = post.data;
+const { Content } = await render(post);
+---
+<Layout title={`${title} | Nhat Minh`} description={description}>
+	<Header active="blog" />
+
+	<article class="post">
+		<a class="back" href="/blog/">← All posts</a>
+
+		<header class="post__head">
+			<a class="post__cat" href={`/blog/?topic=${encodeURIComponent(category)}`}>{category}</a>
+			<h1 class="post__title">{draft && <em class="draft">DRAFT · </em>}{title}</h1>
+			{description && <p class="post__desc">{description}</p>}
+			<div class="post__meta">
+				<time datetime={date.toISOString()}>{formatDate(date)}</time>
+				<span>·</span>
+				<span>{readingTime(post.body)}</span>
+			</div>
+		</header>
+
+		<div class="prose">
+			<Content />
+		</div>
+
+		{
+			tags.length > 0 && (
+				<ul class="tags">
+					{tags.map((t) => (
+						<li>#{t}</li>
+					))}
+				</ul>
+			)
+		}
+
+		<nav class="pager">
+			{newer ? <a href={`/blog/${newer.id}/`}><span>← Newer</span>{newer.data.title}</a> : <span />}
+			{older && <a class="older" href={`/blog/${older.id}/`}><span>Older →</span>{older.data.title}</a>}
+		</nav>
+	</article>
+
+	<Footer />
+</Layout>
+
+<style>
+	.post {
+		width: min(740px, calc(100% - 40px));
+		margin: 0 auto;
+		padding: 4rem 0 2rem;
+	}
+
+	.back {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--muted);
+		transition: color 0.2s;
+	}
+
+	.back:hover {
+		color: var(--accent);
+	}
+
+	.post__head {
+		margin: 2.5rem 0 3rem;
+		padding-bottom: 2rem;
+		border-bottom: 1px solid rgba(250, 250, 250, 0.1);
+	}
+
+	.post__cat {
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 2px;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.post__title {
+		margin: 0.8rem 0;
+		font-size: clamp(2rem, 5vw, 3rem);
+		font-weight: 700;
+		line-height: 1.15;
+	}
+
+	.draft {
+		color: #f5c542;
+		font-style: normal;
+	}
+
+	.post__desc {
+		font-size: 1.2rem;
+		color: var(--muted);
+	}
+
+	.post__meta {
+		display: flex;
+		gap: 0.6rem;
+		margin-top: 1.2rem;
+		font-size: 0.85rem;
+		font-weight: 500;
+		color: var(--muted);
+	}
+
+	/* Markdown body */
+	.prose {
+		font-size: 1.08rem;
+		line-height: 1.85;
+	}
+
+	.prose :global(> * + *) {
+		margin-top: 1.3rem;
+	}
+
+	.prose :global(h2) {
+		margin-top: 3rem;
+		font-size: 1.7rem;
+		line-height: 1.3;
+	}
+
+	.prose :global(h3) {
+		margin-top: 2.2rem;
+		font-size: 1.3rem;
+	}
+
+	.prose :global(a) {
+		color: var(--accent);
+		border-bottom: 1px solid rgba(255, 77, 90, 0.4);
+	}
+
+	.prose :global(a:hover) {
+		border-color: var(--accent);
+	}
+
+	.prose :global(ul),
+	.prose :global(ol) {
+		padding-left: 1.5rem;
+	}
+
+	.prose :global(ul li) {
+		list-style: disc;
+	}
+
+	.prose :global(ol li) {
+		list-style: decimal;
+	}
+
+	.prose :global(li::marker) {
+		color: var(--accent);
+	}
+
+	.prose :global(blockquote) {
+		padding: 0.6rem 1.2rem;
+		border-left: 3px solid var(--accent);
+		background: var(--bg-2);
+		color: var(--muted);
+		font-style: italic;
+	}
+
+	.prose :global(code) {
+		padding: 0.1rem 0.35rem;
+		font-size: 0.9em;
+		background: var(--bg-2);
+		border-radius: 4px;
+	}
+
+	.prose :global(pre) {
+		padding: 1.2rem;
+		overflow-x: auto;
+		border-radius: 6px;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+
+	.prose :global(pre code) {
+		padding: 0;
+		background: none;
+	}
+
+	.prose :global(img) {
+		max-width: 100%;
+		height: auto;
+		border-radius: 6px;
+	}
+
+	.prose :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+	}
+
+	.prose :global(th),
+	.prose :global(td) {
+		padding: 0.5rem 0.8rem;
+		border-bottom: 1px solid rgba(250, 250, 250, 0.12);
+		text-align: left;
+	}
+
+	.prose :global(hr) {
+		border: none;
+		height: 2px;
+		background: linear-gradient(90deg, var(--blue), var(--accent));
+		margin: 3rem 0;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-top: 3rem;
+	}
+
+	.tags li {
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--blue);
+	}
+
+	.pager {
+		display: flex;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-top: 3.5rem;
+		padding-top: 2rem;
+		border-top: 1px solid rgba(250, 250, 250, 0.1);
+	}
+
+	.pager a {
+		display: flex;
+		flex-direction: column;
+		max-width: 48%;
+		font-weight: 600;
+		transition: color 0.2s;
+	}
+
+	.pager a:hover {
+		color: var(--accent);
+	}
+
+	.pager span {
+		font-size: 0.8rem;
+		color: var(--muted);
+		letter-spacing: 1px;
+		text-transform: uppercase;
+	}
+
+	.pager .older {
+		margin-left: auto;
+		text-align: right;
+	}
+</style>

@@ -4,10 +4,7 @@ interface Props {
 	description?: string;
 }
 
-const {
-	title = 'Minh Website',
-	description = 'A blog template built with Astro and TypeScript.',
-} = Astro.props as Props;
+const { title = 'Nhat Minh', description = 'Personal website of Nhat Minh.' } = Astro.props as Props;
 ---
 <!doctype html>
 <html lang="en">
@@ -18,6 +15,12 @@ const {
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
 		<title>{title}</title>
 	</head>
 	<body>
@@ -25,23 +28,101 @@ const {
 	</body>
 </html>
 
-<style>
-	html,
-	body {
+<style is:global>
+	:root {
+		--bg: #1a1a1a;
+		--bg-2: #282828;
+		--text: #fafafa;
+		--muted: rgba(250, 250, 250, 0.65);
+		--accent: #ff4d5a;
+		--blue: #51a2e9;
+		--max: 1100px;
+	}
+
+	*,
+	*::before,
+	*::after {
 		margin: 0;
-		width: 100%;
-		min-height: 100%;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 64px;
 	}
 
 	body {
-		background:
-			radial-gradient(circle at top left, rgba(255, 184, 107, 0.22), transparent 28%),
-			radial-gradient(circle at right center, rgba(80, 131, 255, 0.18), transparent 26%),
-			#f7f3ec;
-		color: #1f1a17;
+		min-height: 100vh;
+		background: var(--bg);
+		color: var(--text);
+		font-family: Montserrat, system-ui, sans-serif;
+		line-height: 1.6;
+		overflow-x: hidden;
 	}
 
 	a {
 		color: inherit;
+		text-decoration: none;
+	}
+
+	li {
+		list-style: none;
+	}
+
+	/* Section heading with the red highlight bar behind it */
+	.section-heading {
+		position: relative;
+		display: inline-block;
+		margin-bottom: 4.5rem;
+		font-size: clamp(2.4rem, 5vw, 3.6rem);
+		font-weight: 700;
+		letter-spacing: 1px;
+		z-index: 0;
+	}
+
+	.section-heading::before {
+		content: '';
+		position: absolute;
+		left: 1.2rem;
+		right: -1.2rem;
+		bottom: 0.25rem;
+		height: 0.9rem;
+		background: var(--accent);
+		z-index: -1;
+	}
+
+	.section {
+		width: min(var(--max), calc(100% - 40px));
+		margin: 0 auto;
+		padding: 8rem 0 4rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	/* Fade-in on scroll (toggled by the script in index.astro) */
+	.reveal {
+		opacity: 0;
+		transform: translateY(30px);
+		transition:
+			opacity 0.9s ease,
+			transform 0.9s ease;
+	}
+
+	.reveal.visible {
+		opacity: 1;
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+		.reveal {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
 	}
 </style>
