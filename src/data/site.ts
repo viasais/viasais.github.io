@@ -3,13 +3,13 @@
 // ─────────────────────────────────────────────────────────────
 
 export const profile = {
-	name: 'Nhat Minh',
-	tagline: "I build things for the web.", // TODO: your one-line headline
+	name: 'Institute for Advanced Research in AI ',
+	tagline: ".", // TODO: your one-line headline
 	about:
-		"Hi, I'm Nhat Minh. TODO: write two or three sentences about who you are, what you study or work on, and what you enjoy building.",
-	github: 'https://github.com/viasais',
-	email: '', // e.g. 'you@example.com' (leave empty to hide the mail icon)
-	linkedin: '', // e.g. 'https://www.linkedin.com/in/your-name'
+		"The.",
+	github: 'https://github.com/nhatminh-07',
+	email: 'tranngocnhatminh07@gmail.com', // e.g. 'you@example.com' (leave empty to hide the mail icon)
+	linkedin: 'https://www.linkedin.com/in/nhat-minh-tran-ngoc-1b90642a9/', // e.g. 'https://www.linkedin.com/in/your-name'
 };
 
 export type Interest = { icon: string; label: string };
